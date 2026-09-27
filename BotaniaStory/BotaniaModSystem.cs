@@ -337,7 +337,7 @@ namespace BotaniaStory
             {
                 volume = ClientConfig.PortalVolume / 100f;
             }
-            else if (packet.SoundName == "ignite")
+            else if (packet.SoundName == "ignite" || packet.SoundName == "hydroangeas")
             {
                 volume = ClientConfig.FlowerVolume / 100f;
             }

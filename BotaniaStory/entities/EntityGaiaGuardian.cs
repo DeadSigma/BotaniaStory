@@ -26,9 +26,6 @@ namespace BotaniaStory.entities
         private const float PlayerClampReturnDepth = 0.5f;  // насколько внутрь от кромки ставить игрока
 
         private const float BossMusicRange = 60f;
-        private MusicTrack bossMusicTrack;
-        private long bossMusicStartLoadingMs;
-        private long bossMusicHandlerId;
         // Ритуал сбрасывается, если в арене нет живых игроков дольше этого времени (смерть/уход)
         private const float RitualAbandonSeconds = 1f;
 
@@ -111,171 +108,29 @@ namespace BotaniaStory.entities
             }
         }
 
-        public override void OnEntityDespawn(EntityDespawnData despawn)
-        {
-            base.OnEntityDespawn(despawn);
-
-            if (World.Side == EnumAppSide.Client)
-            {
-                DisposeBossMusic();
-            }
-        }
-
-        private ICoreClientAPI ClientApi => Api as ICoreClientAPI;
-
-        private void StartBossMusic()
-        {
-            ICoreClientAPI capi = ClientApi;
-            if (capi == null) return;
-            if (bossMusicTrack != null) return;
-
-            bossMusicStartLoadingMs = capi.World.ElapsedMilliseconds;
-
-            bossMusicTrack = capi.StartTrack(
-                new AssetLocation("game", "music/theresonancearchives-eidolon"),
-                99f,
-                EnumSoundType.MusicGlitchunaffected,
-                OnBossMusicLoaded
-            );
-
-            if (bossMusicTrack != null)
-            {
-                bossMusicTrack.Priority = 5f;
-            }
-        }
-
-        private void OnBossMusicLoaded(ILoadedSound sound)
-        {
-            ICoreClientAPI capi = ClientApi;
-            MusicTrack loadingTrack = bossMusicTrack;
-
-            if (capi == null || loadingTrack == null)
-            {
-                sound?.Dispose();
-                return;
-            }
-
-            if (sound == null) return;
-
-            sound.SetLooping(true);
-            loadingTrack.Sound = sound;
-            loadingTrack.ManualDispose = true;
-
-            long passedMs =
-                capi.World.ElapsedMilliseconds -
-                bossMusicStartLoadingMs;
-
-            bossMusicHandlerId = capi.Event.RegisterCallback(_ =>
-            {
-                if (sound.IsDisposed) return;
-
-                if (bossMusicTrack != loadingTrack)
-                {
-                    sound.Dispose();
-                    return;
-                }
-
-                EntityPlayer player = capi.World.Player?.Entity;
-                if (player != null)
-                {
-                    float distance =
-                        (float)Pos.DistanceTo(player.Pos);
-
-                    sound.SetVolume(
-                        Math.Max(
-                            0f,
-                            1f - distance / BossMusicRange
-                        )
-                    );
-                }
-
-                sound.Start();
-                loadingTrack.loading = false;
-            }, (int)Math.Max(0, 500 - passedMs));
-        }
-
-        private void StopBossMusic()
-        {
-            ICoreClientAPI capi = ClientApi;
-            if (capi == null || bossMusicTrack == null) return;
-
-            if (bossMusicHandlerId != 0)
-            {
-                capi.Event.UnregisterCallback(bossMusicHandlerId);
-                bossMusicHandlerId = 0;
-            }
-
-            MusicTrack track = bossMusicTrack;
-            ILoadedSound sound = track.Sound;
-            bossMusicTrack = null;
-
-            if (sound == null || sound.IsDisposed)
-            {
-                track.Stop();
-                return;
-            }
-
-            track.FadeOut(2f);
-
-            capi.Event.RegisterCallback(_ =>
-            {
-                if (!sound.IsDisposed)
-                {
-                    sound.Dispose();
-                }
-            }, 2100);
-        }
-
-        private void DisposeBossMusic()
-        {
-            ICoreClientAPI capi = ClientApi;
-
-            if (capi != null && bossMusicHandlerId != 0)
-            {
-                capi.Event.UnregisterCallback(bossMusicHandlerId);
-                bossMusicHandlerId = 0;
-            }
-
-            bossMusicTrack?.Stop();
-            bossMusicTrack?.Sound?.Dispose();
-            bossMusicTrack = null;
-        }
-
         private void UpdateBossMusic()
         {
-            ICoreClientAPI capi = ClientApi;
+            ICoreClientAPI capi = Api as ICoreClientAPI;
             EntityPlayer player = capi?.World.Player?.Entity;
+            EntityBehaviorBoss boss = GetBehavior<EntityBehaviorBoss>();
 
-            if (player == null || !Alive)
+            if (boss == null) return;
+
+            bool shouldPlay =
+                player != null &&
+                Alive &&
+                Pos.DistanceTo(player.Pos) <= BossMusicRange;
+
+            if (shouldPlay && !boss.ShouldPlayTrack)
             {
-                StopBossMusic();
-                return;
+                IMusicTrack current = capi.CurrentMusicTrack;
+                if (current != null && current.IsActive)
+                {
+                    current.FadeOut(0.5f);
+                }
             }
 
-            float distance =
-                (float)Pos.DistanceTo(player.Pos);
-
-            if (distance > BossMusicRange)
-            {
-                StopBossMusic();
-                return;
-            }
-
-            StartBossMusic();
-
-            ILoadedSound sound =
-                bossMusicTrack?.Sound;
-
-            if (sound == null || sound.IsDisposed)
-                return;
-
-            float volume =
-                Math.Max(
-                    0f,
-                    1f - distance / BossMusicRange
-                );
-
-            sound.SetVolume(volume);
+            boss.ShouldPlayTrack = shouldPlay;
         }
 
         private void RemoveDespawnBehavior()

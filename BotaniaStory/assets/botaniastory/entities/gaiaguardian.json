@@ -46,7 +46,8 @@
 			},
 			{
 				"code": "boss",
-				"bossHpBarRange": 60
+				"bossHpBarRange": 60,
+				"musicTrack": "game:music/theresonancearchives-eidolon"
 			},
 			{
 				"code": "bossGaia",

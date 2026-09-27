@@ -146,16 +146,16 @@ namespace BotaniaStory.Flora.GeneratingFlora
 
                         if (this.Api is ICoreServerAPI sapi)
                         {
-                            sapi.World.PlaySoundAt(
-                                new AssetLocation("botaniastory:sounds/hydroangeas"),
-                                myPos.X + 0.5,
-                                myPos.Y + 0.5,
-                                myPos.Z + 0.5,
-                                null,
-                                true,
-                                32,
-                                1f
-                            );
+                            var channel = sapi.Network.GetChannel("botanianetwork");
+                            channel.BroadcastPacket(new PlayManaSoundPacket()
+                            {
+                                Position = new Vec3d(
+                                    myPos.X + 0.5,
+                                    myPos.Y + 0.5,
+                                    myPos.Z + 0.5
+                                ),
+                                SoundName = "hydroangeas"
+                            });
                         }
 
                         dirty = true;
