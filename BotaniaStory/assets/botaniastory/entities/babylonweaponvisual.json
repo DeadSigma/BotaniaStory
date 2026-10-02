@@ -1,0 +1,20 @@
+{
+  "code": "babylonweaponvisual",
+  "class": "EntityBabylonWeaponVisual",
+  "habitat": "Air",
+  "hitboxSize": {
+    "x": 0.01,
+    "y": 0.01
+  },
+  "client": {
+    "renderer": "Item",
+    "behaviors": [
+      {
+        "code": "interpolateposition"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": []
+  }
+}

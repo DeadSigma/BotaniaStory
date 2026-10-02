@@ -1,0 +1,35 @@
+{
+  "code": "babylonweapon",
+  "class": "EntityBabylonWeapon",
+  "habitat": "Air",
+  "hitboxSize": {
+    "x": 0.35,
+    "y": 0.35
+  },
+  "client": {
+    "renderer": "Dummy",
+    "behaviors": [
+      {
+        "code": "passivephysics",
+        "gravityFactor": 0,
+        "airDragFactor": 0,
+        "waterDragFactor": 0,
+        "groundDragFactor": 0
+      },
+      {
+        "code": "interpolateposition"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "passivephysics",
+        "gravityFactor": 0,
+        "airDragFactor": 0,
+        "waterDragFactor": 0,
+        "groundDragFactor": 0
+      }
+    ]
+  }
+}

@@ -39,15 +39,10 @@
 			{
 				"code": "harvestable",
 				"duration": 2.5,
-				"quantitySlots": 8
+				"quantitySlots": 24
 			},
 			{
 				"code": "interpolateposition"
-			},
-			{
-				"code": "boss",
-				"bossHpBarRange": 60,
-				"musicTrack": "game:music/theresonancearchives-eidolon"
 			},
 			{
 				"code": "bossGaia",
@@ -103,7 +98,7 @@
 			{
 				"code": "harvestable",
 				"duration": 2.5,
-				"quantitySlots": 8,
+				"quantitySlots": 24,
 				"drops": []
 			},
 			{

@@ -1,0 +1,22 @@
+{
+  "textureWidth": 16,
+  "textureHeight": 16,
+  "elements": [
+    {
+      "name": "disc",
+      "from": [0, -8, 7.92],
+      "to": [16, 8, 8.08],
+      "rotationOrigin": [8, 0, 8],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [0, 0, 16, 16]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [16, 0, 0, 16]
+        }
+      }
+    }
+  ]
+}

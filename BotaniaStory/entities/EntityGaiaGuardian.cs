@@ -26,6 +26,9 @@ namespace BotaniaStory.entities
         private const float PlayerClampReturnDepth = 0.5f;  // насколько внутрь от кромки ставить игрока
 
         private const float BossMusicRange = 60f;
+        private MusicTrack bossMusicTrack;
+        private long bossMusicStartLoadingMs;
+        private long bossMusicHandlerId;
         // Ритуал сбрасывается, если в арене нет живых игроков дольше этого времени (смерть/уход)
         private const float RitualAbandonSeconds = 1f;
 
@@ -41,8 +44,9 @@ namespace BotaniaStory.entities
         private const float ProjectileBarrierScanInterval = 0.05f;
 
         private const string RitualParticipantsAttribute = "gaiaRitualParticipants";
-        private const string LootAttackersAttribute = "gaiaLootAttackers";
+        private const string PlayerDamageAttribute = "gaiaPlayerDamage";
         private const string TrueKillerAttribute = "gaiaTrueKillerUid";
+        private const float LootContributionRequiredShare = 0.30f;
         private const string PixieDamageBudgetPrefix = "gaiaPixieDamageBudget-";
         private static readonly string[] GaiaRuneTypes =
         {
@@ -64,7 +68,6 @@ namespace BotaniaStory.entities
             "wrath"
         };
         private HashSet<string> ritualParticipantUids;
-        private HashSet<string> lootAttackerUids;
         private int cachedIdealArenaColumns = -1;
 
         private bool confineErrorLogged = false;
@@ -106,31 +109,190 @@ namespace BotaniaStory.entities
                     tm.OnShouldExecuteTask += task => WatchedAttributes.GetFloat("gaiaBirthTimer", 0f) <= 0f;
                 }
             }
+            else if (api.Side == EnumAppSide.Client)
+            {
+                WatchedAttributes.RegisterModifiedListener("entityDead", () =>
+                {
+                    if (WatchedAttributes.GetInt("entityDead", 0) != 0)
+                    {
+                        DisposeBossMusic();
+                    }
+                });
+            }
+        }
+
+        public override void OnEntityDespawn(EntityDespawnData despawn)
+        {
+            base.OnEntityDespawn(despawn);
+
+            if (World.Side == EnumAppSide.Client)
+            {
+                DisposeBossMusic();
+            }
+        }
+
+        private ICoreClientAPI ClientApi => Api as ICoreClientAPI;
+
+        private bool ShouldBossMusicPlay(ICoreClientAPI capi)
+        {
+            EntityPlayer player = capi?.World.Player?.Entity;
+
+            if (player == null || !player.Alive || !Alive)
+                return false;
+
+            return IsInsideRitualArena(
+                player,
+                PlayerHardClampBuffer + 0.5f
+            );
+        }
+
+        private void StartBossMusic()
+        {
+            ICoreClientAPI capi = ClientApi;
+            if (capi == null || !ShouldBossMusicPlay(capi)) return;
+            if (bossMusicTrack != null) return;
+
+            IMusicTrack currentTrack = capi.CurrentMusicTrack;
+            if (currentTrack != null)
+            {
+                currentTrack.FadeOut(0.25f);
+            }
+
+            bossMusicStartLoadingMs = capi.World.ElapsedMilliseconds;
+
+            bossMusicTrack = capi.StartTrack(
+                new AssetLocation("game", "music/theresonancearchives-eidolon"),
+                99f,
+                EnumSoundType.MusicGlitchunaffected,
+                OnBossMusicLoaded
+            );
+
+            if (bossMusicTrack != null)
+            {
+                bossMusicTrack.Priority = 99f;
+                bossMusicTrack.ForceActive = true;
+            }
+        }
+
+        private void OnBossMusicLoaded(ILoadedSound sound)
+        {
+            ICoreClientAPI capi = ClientApi;
+            MusicTrack loadingTrack = bossMusicTrack;
+
+            if (capi == null || loadingTrack == null)
+            {
+                sound?.Dispose();
+                return;
+            }
+
+            if (sound == null) return;
+
+            sound.SetLooping(true);
+            loadingTrack.Sound = sound;
+            loadingTrack.ManualDispose = true;
+
+            long passedMs =
+                capi.World.ElapsedMilliseconds -
+                bossMusicStartLoadingMs;
+
+            bossMusicHandlerId = capi.Event.RegisterCallback(_ =>
+            {
+                bossMusicHandlerId = 0;
+
+                if (sound.IsDisposed) return;
+
+                if (bossMusicTrack != loadingTrack ||
+                    !ShouldBossMusicPlay(capi))
+                {
+                    loadingTrack.ForceActive = false;
+                    loadingTrack.Stop();
+                    sound.Dispose();
+
+                    if (bossMusicTrack == loadingTrack)
+                    {
+                        bossMusicTrack = null;
+                    }
+
+                    return;
+                }
+
+                EntityPlayer player = capi.World.Player?.Entity;
+                if (player != null)
+                {
+                    float distance =
+                        (float)Pos.DistanceTo(player.Pos);
+
+                    sound.SetVolume(
+                        Math.Max(
+                            0f,
+                            1f - distance / BossMusicRange
+                        )
+                    );
+                }
+
+                sound.Start();
+                loadingTrack.loading = false;
+            }, (int)Math.Max(0, 500 - passedMs));
+        }
+
+        private void StopBossMusic()
+        {
+            ICoreClientAPI capi = ClientApi;
+            if (capi == null) return;
+
+            if (bossMusicHandlerId != 0)
+            {
+                capi.Event.UnregisterCallback(bossMusicHandlerId);
+                bossMusicHandlerId = 0;
+            }
+
+            MusicTrack track = bossMusicTrack;
+            bossMusicTrack = null;
+
+            if (track == null) return;
+
+            track.ForceActive = false;
+            track.Stop();
+
+            if (track.Sound != null && !track.Sound.IsDisposed)
+            {
+                track.Sound.Dispose();
+            }
+        }
+
+        private void DisposeBossMusic()
+        {
+            StopBossMusic();
         }
 
         private void UpdateBossMusic()
         {
-            ICoreClientAPI capi = Api as ICoreClientAPI;
-            EntityPlayer player = capi?.World.Player?.Entity;
-            EntityBehaviorBoss boss = GetBehavior<EntityBehaviorBoss>();
+            ICoreClientAPI capi = ClientApi;
 
-            if (boss == null) return;
-
-            bool shouldPlay =
-                player != null &&
-                Alive &&
-                Pos.DistanceTo(player.Pos) <= BossMusicRange;
-
-            if (shouldPlay && !boss.ShouldPlayTrack)
+            if (capi == null || !ShouldBossMusicPlay(capi))
             {
-                IMusicTrack current = capi.CurrentMusicTrack;
-                if (current != null && current.IsActive)
-                {
-                    current.FadeOut(0.5f);
-                }
+                StopBossMusic();
+                return;
             }
 
-            boss.ShouldPlayTrack = shouldPlay;
+            StartBossMusic();
+
+            EntityPlayer player = capi.World.Player?.Entity;
+            ILoadedSound sound = bossMusicTrack?.Sound;
+
+            if (player == null || sound == null || sound.IsDisposed)
+                return;
+
+            float distance =
+                (float)Pos.DistanceTo(player.Pos);
+
+            float volume =
+                Math.Max(
+                    0f,
+                    1f - distance / BossMusicRange
+                );
+
+            sound.SetVolume(volume);
         }
 
         private void RemoveDespawnBehavior()
@@ -360,10 +522,6 @@ namespace BotaniaStory.entities
             return best;
         }
 
-        // Лут повторяет количество из оригинальной Botania.
-        // В Botania таблица генерируется отдельно для каждого игрока, который атаковал Гайю,
-        // а игрок, нанёсший последний удар, получает увеличенное количество Gaia Spirits.
-        // Здесь всё суммируется в общий harvestable-инвентарь трупа.
         public ItemStack[] GetHarvestableDrops(
             IWorldAccessor world,
             BlockPos pos,
@@ -374,9 +532,10 @@ namespace BotaniaStory.entities
                 return Array.Empty<ItemStack>();
             }
 
-            EnsureLootAttackerCache();
+            HashSet<string> lootPlayers =
+                GetQualifiedLootPlayers();
 
-            int lootPlayerCount = lootAttackerUids.Count;
+            int lootPlayerCount = lootPlayers.Count;
             if (lootPlayerCount <= 0)
             {
                 return Array.Empty<ItemStack>();
@@ -384,10 +543,12 @@ namespace BotaniaStory.entities
 
             List<ItemStack> drops = new List<ItemStack>();
 
-            string trueKillerUid = WatchedAttributes.GetString(TrueKillerAttribute, null);
+            string trueKillerUid =
+                WatchedAttributes.GetString(TrueKillerAttribute, null);
+
             bool hasTrueKiller =
                 !string.IsNullOrEmpty(trueKillerUid) &&
-                lootAttackerUids.Contains(trueKillerUid);
+                lootPlayers.Contains(trueKillerUid);
 
             int spiritBasePerPlayer = IsGaiaII ? 10 : 6;
             int trueKillerBonus = IsGaiaII ? 6 : 2;
@@ -408,30 +569,28 @@ namespace BotaniaStory.entities
                 return drops.ToArray();
             }
 
-            int manasteelTotal = 0;
-            int manaGearTotal = 0;
-            int manaQuartzTotal = 0;
+            // По одной Кости судьбы за каждого игрока, заслужившего лут
+            AddLoot(
+                drops,
+                world,
+                "botaniastory:gaialootdice",
+                lootPlayerCount
+            );
 
-            for (int player = 0; player < lootPlayerCount; player++)
-            {
-                // Manasteel: 90%, 16-27
-                if (world.Rand.NextDouble() < 0.90)
-                {
-                    manasteelTotal += world.Rand.Next(8, 16);
-                }
+            int manasteelTotal =
+                world.Rand.NextDouble() < 0.90
+                    ? world.Rand.Next(8, 16) * lootPlayerCount
+                    : 0;
 
-                // Mana Pearl-аналог (Mana Gear): 70%, 8-13
-                if (world.Rand.NextDouble() < 0.70)
-                {
-                    manaGearTotal += world.Rand.Next(8, 14);
-                }
+            int manaGearTotal =
+                world.Rand.NextDouble() < 0.70
+                    ? world.Rand.Next(8, 14) * lootPlayerCount
+                    : 0;
 
-                // Mana Diamond-аналог (Mana Quartz): 50%, 4-6
-                if (world.Rand.NextDouble() < 0.50)
-                {
-                    manaQuartzTotal += world.Rand.Next(4, 7);
-                }
-            }
+            int manaQuartzTotal =
+                world.Rand.NextDouble() < 0.50
+                    ? world.Rand.Next(4, 7) * lootPlayerCount
+                    : 0;
 
             AddLoot(
                 drops,
@@ -457,50 +616,26 @@ namespace BotaniaStory.entities
             Dictionary<string, int> runeTotals =
                 new Dictionary<string, int>(StringComparer.Ordinal);
 
-            int overgrowthSeedTotal = 0;
+            int runeRolls = world.Rand.Next(1, 7);
 
-            for (int player = 0; player < lootPlayerCount; player++)
+            for (int roll = 0; roll < runeRolls; roll++)
             {
-                int runeRolls = world.Rand.Next(1, 7);
+                if (world.Rand.NextDouble() >= 0.30)
+                    continue;
 
-                for (int roll = 0; roll < runeRolls; roll++)
+                string runeType =
+                    GaiaRuneTypes[world.Rand.Next(GaiaRuneTypes.Length)];
+
+                int runeCount =
+                    world.Rand.Next(2, 5) * lootPlayerCount;
+
+                if (runeTotals.TryGetValue(runeType, out int current))
                 {
-                    if (world.Rand.NextDouble() >= 0.30)
-                        continue;
-
-                    string runeType =
-                        GaiaRuneTypes[world.Rand.Next(GaiaRuneTypes.Length)];
-
-                    int runeCount = world.Rand.Next(2, 5);
-
-                    if (runeTotals.TryGetValue(runeType, out int current))
-                    {
-                        runeTotals[runeType] = current + runeCount;
-                    }
-                    else
-                    {
-                        runeTotals[runeType] = runeCount;
-                    }
-                }
-
-                // Семя разрастания - минимум 3 на каждого атакующего игрока
-                double seedRoll = world.Rand.NextDouble();
-
-                if (seedRoll < 0.40)
-                {
-                    overgrowthSeedTotal += 3;
-                }
-                else if (seedRoll < 0.75)
-                {
-                    overgrowthSeedTotal += 4;
-                }
-                else if (seedRoll < 0.92)
-                {
-                    overgrowthSeedTotal += 5;
+                    runeTotals[runeType] = current + runeCount;
                 }
                 else
                 {
-                    overgrowthSeedTotal += 6;
+                    runeTotals[runeType] = runeCount;
                 }
             }
 
@@ -517,65 +652,106 @@ namespace BotaniaStory.entities
                 );
             }
 
+            int overgrowthSeedBase;
+            double seedRoll = world.Rand.NextDouble();
+
+            if (seedRoll < 0.40)
+            {
+                overgrowthSeedBase = 3;
+            }
+            else if (seedRoll < 0.75)
+            {
+                overgrowthSeedBase = 4;
+            }
+            else if (seedRoll < 0.92)
+            {
+                overgrowthSeedBase = 5;
+            }
+            else
+            {
+                overgrowthSeedBase = 6;
+            }
+
             AddLoot(
                 drops,
                 world,
                 "botaniastory:overgrowthseed",
-                overgrowthSeedTotal
+                overgrowthSeedBase * lootPlayerCount
             );
 
             return drops.ToArray();
         }
 
-        private void EnsureLootAttackerCache()
+        private HashSet<string> GetQualifiedLootPlayers()
         {
-            if (lootAttackerUids != null)
-                return;
+            HashSet<string> result =
+                new HashSet<string>(StringComparer.Ordinal);
 
-            lootAttackerUids = new HashSet<string>(StringComparer.Ordinal);
+            EnsureRitualParticipantCache();
 
-            string raw = WatchedAttributes.GetString(
-                LootAttackersAttribute,
-                null
-            );
+            ITreeAttribute damageTree =
+                Attributes.GetTreeAttribute(PlayerDamageAttribute);
 
-            if (string.IsNullOrEmpty(raw))
-                return;
+            if (damageTree == null || ritualParticipantUids.Count == 0)
+                return result;
 
-            string[] uids = raw.Split(
-                new[] { '\n' },
-                StringSplitOptions.RemoveEmptyEntries
-            );
+            int participantCount =
+                Math.Max(
+                    1,
+                    WatchedAttributes.GetInt(
+                        "gaiaPlayerCount",
+                        ritualParticipantUids.Count
+                    )
+                );
 
-            foreach (string uid in uids)
+            ITreeAttribute health =
+                WatchedAttributes.GetTreeAttribute("health");
+
+            float maxHealth =
+                health?.GetFloat("maxhealth", 0f) ?? 0f;
+
+            if (maxHealth <= 0f)
+                return result;
+
+            // Требуется 30% от доли здоровья на одного участника
+            float requiredDamage =
+                maxHealth / participantCount *
+                LootContributionRequiredShare;
+
+            foreach (string uid in ritualParticipantUids)
             {
-                lootAttackerUids.Add(uid);
+                if (damageTree.GetFloat(uid, 0f) + 0.001f < requiredDamage)
+                    continue;
+
+                result.Add(uid);
             }
+
+            return result;
         }
 
-        private void RecordLootAttacker(DamageSource damageSource, bool killingBlow)
+        private void RecordPlayerDamage(
+            EntityPlayer attacker,
+            float actualDamage,
+            bool killingBlow)
         {
-            EntityPlayer attacker = damageSource?.GetCauseEntity() as EntityPlayer;
-            if (attacker == null || string.IsNullOrEmpty(attacker.PlayerUID))
+            if (attacker == null ||
+                actualDamage <= 0f ||
+                string.IsNullOrEmpty(attacker.PlayerUID))
+            {
                 return;
+            }
 
             IPlayer player = attacker.Player;
             if (player == null || !IsRitualParticipant(player))
                 return;
 
-            EnsureLootAttackerCache();
+            ITreeAttribute damageTree =
+                Attributes.GetOrAddTreeAttribute(PlayerDamageAttribute);
 
-            if (lootAttackerUids.Add(attacker.PlayerUID))
-            {
-                string[] ordered = new string[lootAttackerUids.Count];
-                lootAttackerUids.CopyTo(ordered);
-                Array.Sort(ordered, StringComparer.Ordinal);
-
-                WatchedAttributes.SetString(
-                    LootAttackersAttribute,
-                    string.Join("\n", ordered)
-                );
-            }
+            damageTree.SetFloat(
+                attacker.PlayerUID,
+                damageTree.GetFloat(attacker.PlayerUID, 0f) + actualDamage
+            );
 
             if (killingBlow)
             {
@@ -747,7 +923,11 @@ namespace BotaniaStory.entities
                     );
                 }
 
-                RecordLootAttacker(damageSource, !Alive);
+                RecordPlayerDamage(
+                    causingPlayer,
+                    actualDamage,
+                    !Alive
+                );
 
                 if (Alive)
                 {
@@ -887,10 +1067,15 @@ namespace BotaniaStory.entities
         {
             if (WatchedAttributes.GetBool("gaiaHpScaled", false)) return;
 
+            int playerCount =
+                Math.Max(
+                    1,
+                    WatchedAttributes.GetInt("gaiaPlayerCount", 1)
+                );
+
             float mul =
-                IsGaiaII
-                    ? GaiaIIHealthMultiplier
-                    : 1f;
+                (IsGaiaII ? GaiaIIHealthMultiplier : 1f) *
+                playerCount;
 
             ITreeAttribute ht = WatchedAttributes.GetTreeAttribute("health");
             if (ht == null) return;

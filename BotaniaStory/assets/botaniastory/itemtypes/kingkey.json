@@ -1,0 +1,114 @@
+{
+  "code": "kingkey",
+  "class": "ItemKingKey",
+  "creativeinventory": {
+    "general": [ "*" ],
+    "botaniastory": [ "*" ]
+  },
+  "shape": { "base": "botaniastory:item/kingkey" },
+  "textures": {
+    "gold": { "base": "game:block/metal/ingot/gold" }
+  },
+  "behaviors": [
+    {
+      "name": "GroundStorable",
+      "properties": {
+        "layout": "WallHalves",
+        "wallOffY": 1,
+        "collisionBox": {
+          "x1": 0,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1,
+          "y2": 0.1,
+          "z2": 1
+        }
+      }
+    }
+  ],
+
+  "attributes": {
+    "groundStorageTransform": {
+      "translation": {
+        "x": 0,
+        "y": 0.029,
+        "z": 0.4
+      },
+      "rotation": {
+        "x": 13,
+        "y": -3,
+        "z": 2
+      },
+      "scale": 1.02
+    },
+    "rackable": true,
+    "toolrackTransform": {
+      "translation": {
+        "x": 0.3,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 90,
+        "y": -2,
+        "z": -90
+      },
+      "scale": 1.4
+    }
+  },
+  "guiTransform": {
+    "translation": {
+      "x": -0.90087557,
+      "y": 0.3513224,
+      "z": -4
+    },
+    "rotation": {
+      "x": -180,
+      "y": 134,
+      "z": -32
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.77,
+      "z": 0.5
+    },
+    "scale": 1.32
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -1.4877274,
+      "y": -0.9752155,
+      "z": -0.72110045
+    },
+    "rotation": {
+      "x": 180,
+      "y": 0,
+      "z": 140
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.1,
+      "z": 0.5
+    },
+    "scale": 0.66
+  },
+  "groundTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0.1,
+      "z": 0
+    },
+    "rotation": {
+      "x": 90,
+      "y": 45,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.52,
+      "z": 0.5299
+    },
+    "scale": 5
+  }
+
+}

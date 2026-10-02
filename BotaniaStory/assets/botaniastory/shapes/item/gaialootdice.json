@@ -1,0 +1,225 @@
+{
+	"editor": {
+		"allAngles": true,
+		"entityTextureMode": false
+	},
+	"textureWidth": 48,
+	"textureHeight": 32,
+	"textureSizes": {
+		"gaialootdice": [48, 32]
+	},
+	"textures": {
+		"gaialootdice": "botaniastory:item/gaialootdice"
+	},
+	"elements": [
+		{
+			"name": "die",
+			"from": [5, 5, 11.4],
+			"to": [11, 11, 12.15],
+			"rotationOrigin": [8, 8, 9.15],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [17, 1, 31, 15], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false}
+			}
+		},
+		{
+			"name": "die",
+			"from": [5, 11.525, 5],
+			"to": [11, 12.325, 11],
+			"rotationOrigin": [8, 9.325, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [17, 17, 31, 31], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [11.45, 5, 5],
+			"to": [12.275, 11, 11],
+			"rotationOrigin": [9.2, 8, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [33, 1, 47, 15], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [3.55, 5, 5],
+			"to": [4.5, 11, 11],
+			"rotationOrigin": [6.65, 8, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1, 17, 15, 31], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [5, 3.675, 5],
+			"to": [11, 4.525, 11],
+			"rotationOrigin": [8, 6.675, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [33, 17, 47, 31], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [5, 5, 3.9],
+			"to": [11, 11, 4.65],
+			"rotationOrigin": [8, 8, 6.9],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [1, 1, 15, 15], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [1, 30, 15, 31], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [1.6, 30.3, 14.7, 30.8], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "cube",
+			"from": [6.9, 7, 6.925],
+			"to": [8.9, 9, 8.925],
+			"rotationOrigin": [7.9, 7, 7.925],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [4, 8, 5, 9], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [4.425, 7.5, 7.5],
+			"to": [11.975, 8.5, 8.5],
+			"rotationOrigin": [8.9, 8, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false}
+			},
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [3.625, 7.5, 7.5],
+			"to": [11.375, 8.5, 8.5],
+			"rotationOrigin": [7.9, 8, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false}
+			},
+			"rotationX": 90,
+			"rotationY": -90,
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		},
+		{
+			"name": "die",
+			"from": [3.95, 7.5, 7.5],
+			"to": [10.975, 8.5, 8.5],
+			"rotationOrigin": [7.9, 8, 8],
+			"uv": [0, 0],
+			"shade": true,
+			"faces": {
+				"north": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"east": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"south": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"west": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"up": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false},
+				"down": {"texture": "#gaialootdice", "uv": [19, 4, 20, 5], "autoUv": false, "snapUv": false}
+			},
+			"rotationY": -90,
+			"stepParentName": "",
+			"climateColorMap": "",
+			"gradientShade": false,
+			"renderPass": 0,
+			"seasonColorMap": ""
+		}
+	],
+	"animations": []
+}

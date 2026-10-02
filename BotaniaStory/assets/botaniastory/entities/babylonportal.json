@@ -1,0 +1,28 @@
+{
+  "code": "babylonportal",
+  "class": "EntityBabylonPortal",
+  "habitat": "Air",
+  "hitboxSize": {
+    "x": 0.01,
+    "y": 0.01
+  },
+  "client": {
+    "renderer": "Dummy",
+    "shape": {
+      "base": "botaniastory:entity/babylonportal"
+    },
+    "texture": {
+      "base": "botaniastory:entity/babylon"
+    },
+    "size": 3.2,
+    "glowlevel": 255,
+    "behaviors": [
+      {
+        "code": "interpolateposition"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": []
+  }
+}

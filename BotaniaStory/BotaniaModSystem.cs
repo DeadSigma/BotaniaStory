@@ -189,6 +189,12 @@ namespace BotaniaStory
             api.RegisterItemClass("ItemMagnetismRing", typeof(ItemMagnetismRing));
             api.RegisterItemClass("MagnetismLens", typeof(ItemMagnetismLens));
 
+
+            api.RegisterItemClass("ItemKingKey", typeof(ItemKingKey));
+            api.RegisterEntity("EntityBabylonWeapon", typeof(EntityBabylonWeapon));
+            api.RegisterEntity("EntityBabylonWeaponVisual", typeof(EntityBabylonWeaponVisual));
+            api.RegisterEntity("EntityBabylonPortal", typeof(EntityBabylonPortal));
+
             api.Logger.Notification("Mod BotaniaStory wurde erfolgreich geladen! Die Magie beginnt...");
 
         }

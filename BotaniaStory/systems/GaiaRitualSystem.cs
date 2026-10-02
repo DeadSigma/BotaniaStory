@@ -1,5 +1,6 @@
 using BotaniaStory.blocks;
 using BotaniaStory.entities;
+using BotaniaStory.items;
 using System;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -35,6 +36,15 @@ namespace BotaniaStory.ritual
         public static GaiaRitualSystem ServerInstance { get; private set; }
 
         private ICoreServerAPI sapi;
+
+        public override void Start(ICoreAPI api)
+        {
+            base.Start(api);
+            api.RegisterItemClass(
+                "ItemGaiaLootDice",
+                typeof(ItemGaiaLootDice)
+            );
+        }
 
         public override void StartServerSide(ICoreServerAPI api)
         {

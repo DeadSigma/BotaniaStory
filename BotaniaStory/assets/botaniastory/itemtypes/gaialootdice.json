@@ -1,0 +1,40 @@
+{
+  "code": "gaialootdice",
+  "class": "ItemGaiaLootDice",
+  "maxstacksize": 16,
+  "lightHsv": [ 48, 7, 10 ],
+  "creativeinventory": {
+    "general": [ "*" ]
+  },
+  "shape": {
+    "base": "item/gaialootdice"
+  },
+  "textures": {
+    "dice": {
+      "base": "item/gaialootdice"
+    }
+  },
+  "heldTpUseAnimation": "interactstatic",
+  "guiTransform": {
+    "rotation": {
+      "x": 150.94608,
+      "y": 56.969135,
+      "z": 5.16864
+    },
+    "scale": 2.15,
+    "rotate": true
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -0.8751329,
+      "y": -1.0830455,
+      "z": -0.7637796
+    },
+    "rotation": {
+      "x": 121.87317,
+      "y": 143.0715,
+      "z": -162.43271
+    },
+    "scale": 0.63
+  }
+}
